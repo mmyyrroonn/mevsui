@@ -9,6 +9,8 @@ use sui_json_rpc_types::SuiEvent;
 use sui_types::effects::TransactionEffects;
 use tokio::{io::AsyncWriteExt, sync::Mutex};
 
+use tracing::{info, warn};
+
 pub const TX_SOCKET_PATH: &str = "/tmp/sui_tx.sock";
 
 #[derive(Clone)]
@@ -40,6 +42,8 @@ impl TxHandler {
         let listener = opts.create_tokio().expect("Failed to bind tx socket");
         let conns = Arc::new(Mutex::new(vec![]));
         let conns_clone = conns.clone();
+
+        info!("Listening for transactions on {}", path);
 
         tokio::spawn(async move {
             loop {
